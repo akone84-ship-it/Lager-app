@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lager</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lager">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{--bg:#f2f4f8;--card:#fff;--text:#1b2230;--muted:#667085;--line:#e4e7ec;--accent:#2563eb;--accent-d:#1d4ed8;--accent-soft:#e8f0ff;--danger:#d92d20;--ok:#12803c;--field:#fff;--shadow:0 1px 2px rgba(16,24,40,.06)}
+  @media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#192030;--text:#eef1f7;--muted:#98a2b3;--line:#2a3347;--accent:#4c82f7;--accent-d:#3b6fe0;--accent-soft:#1f2c4d;--danger:#f97066;--ok:#4ade80;--field:#121927;--shadow:none}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  input,button{font:inherit;color:inherit}
+  button{cursor:pointer;touch-action:manipulation}
+
+  header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+  .hrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+  .hrow h1{font-size:19px;margin:0;flex:1}
+  .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--field);display:grid;place-items:center;font-size:20px;line-height:1}
+  .search{max-width:760px;margin:10px auto 0}
+  input[type=search],input[type=text],input[type=url],input[inputmode]{width:100%;height:46px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:16px}
+  input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{background:var(--card);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .stat .l{color:var(--muted);font-size:12px}
+  .stat .v{font-size:19px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
+
+  .list{display:grid;gap:10px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+  .top{display:flex;gap:12px;align-items:center;cursor:pointer}
+  .thumb,.noimg{width:68px;height:68px;border-radius:12px;flex:none;background:#fff;border:1px solid var(--line)}
+  .thumb{object-fit:contain;display:block}
+  .noimg{display:grid;place-items:center;background:var(--bg);border-style:dashed;color:var(--muted);font-size:11px;text-align:center}
+  .info{min-width:0;flex:1}
+  .name{font-weight:650;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sku{color:var(--muted);font-size:13px;margin-top:1px}
+  .prices{font-size:14px;margin-top:4px;color:var(--muted)}
+  .prices b{color:var(--text);font-weight:650}
+  .chev{color:var(--muted);font-size:22px;flex:none;padding-left:2px}
+  .bar{display:flex;align-items:center;gap:10px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+  .stepper{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:14px;padding:4px}
+  .stepper button{width:46px;height:46px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-size:24px;line-height:1;box-shadow:var(--shadow)}
+  .stepper button:active{background:var(--accent-soft)}
+  .stepper .qty{min-width:56px;height:46px;border:0;background:transparent;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;box-shadow:none}
+  .stepper.zero .qty{color:var(--danger)}
+  .side{flex:1;text-align:right;font-size:13px;color:var(--muted);line-height:1.35}
+  .side .m{color:var(--ok);font-weight:650;font-size:14px}
+  .empty{padding:44px 20px;text-align:center;color:var(--muted);background:var(--card);border-radius:16px;border:1px dashed var(--line)}
+  .hint{margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);font-size:13.5px}
+
+  .fab{position:fixed;right:max(16px,calc(50vw - 380px + 16px));bottom:calc(18px + env(safe-area-inset-bottom));height:58px;padding:0 22px 0 18px;border-radius:29px;border:0;background:var(--accent);color:#fff;font-weight:650;font-size:17px;box-shadow:0 8px 24px rgba(37,99,235,.45);display:flex;align-items:center;gap:8px;z-index:20}
+  .fab:active{background:var(--accent-d)}
+  .fab span{font-size:26px;line-height:1;margin-top:-2px}
+
+  dialog{border:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:var(--bg);color:var(--text)}
+  dialog::backdrop{background:rgba(15,23,42,.5)}
+  .dlg{display:flex;flex-direction:column;height:100%}
+  .dh{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+  .dh h2{margin:0;font-size:18px;flex:1}
+  .dh .x{width:42px;height:42px;border:0;background:transparent;font-size:22px;border-radius:12px}
+  .body{flex:1;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+  .foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+  .err{color:var(--danger);font-size:14px;margin-bottom:6px}
+  .err:empty{display:none}
+  .btn{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--field);font-weight:600;padding:0 16px;width:100%}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px}
+  .btn.primary:disabled{opacity:.6}
+  .btn.danger{color:var(--danger)}
+  .btn.sm{height:46px;font-size:15px;min-width:0;padding:0 10px}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px 2px}
+  .field{margin-bottom:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h3{margin:0 0 10px;font-size:15px}
+  .chosen{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .chosen .thumb,.chosen .noimg{width:88px;height:88px}
+  .chosen .t{font-size:13.5px;color:var(--muted);flex:1}
+  .status{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+  .sugg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .sg{border:2px solid var(--line);border-radius:12px;padding:4px;background:#fff;cursor:pointer;min-width:0}
+  .sg.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .sg img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+  .sg small{display:block;color:#667085;font-size:10.5px;text-align:center;line-height:1.15;min-height:24px;overflow:hidden;margin-top:2px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row .btn{white-space:nowrap}
+  details{margin-top:10px}
+  summary{color:var(--accent);font-size:14.5px;padding:6px 0;cursor:pointer}
+  .urlrow{display:flex;gap:8px;margin-top:6px}
+  .urlrow input{flex:1}
+  .urlrow .btn{width:auto;height:46px}
+  .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:92vw;background:#1b2230;color:#fff;padding:12px 16px;border-radius:12px;font-size:14.5px;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .toast[hidden]{display:none}
+
+  /* Menü als Bottom-Sheet */
+  #menu{height:fit-content;max-height:90dvh;margin:auto 0 0;border-radius:20px 20px 0 0;background:var(--card);padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
+  #menu .grab{width:44px;height:5px;background:var(--line);border-radius:3px;margin:6px auto 10px}
+  #menu .mi{display:flex;align-items:center;gap:12px;width:100%;height:56px;border:0;background:transparent;text-align:left;font-size:16.5px;border-radius:12px;padding:0 8px}
+  #menu .mi:active{background:var(--accent-soft)}
+  #menu .mi i{font-style:normal;font-size:22px;width:30px;text-align:center}
+  #menu .note{color:var(--muted);font-size:13px;margin:6px 8px 4px}
+
+  @media(min-width:640px){
+    dialog{width:560px;height:fit-content;max-height:92vh;margin:auto;border-radius:20px;box-shadow:0 20px 60px rgba(15,23,42,.35);overflow:hidden}
+    .dlg{height:auto;max-height:92vh}
+    .sugg{grid-template-columns:repeat(4,1fr)}
+    #menu{margin:auto;border-radius:20px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>📦 Lager</h1>
+    <button class="iconbtn" id="menuBtn" title="Menü" aria-label="Menü">⋯</button>
+  </div>
+  <div class="search"><input type="search" id="q" placeholder="Artikel suchen …" enterkeyhint="search" autocomplete="off"></div>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><div class="l">Artikel</div><div class="v" id="sArt">0</div></div>
+    <div class="stat"><div class="l">Stück im Lager</div><div class="v" id="sQty">0</div></div>
+    <div class="stat"><div class="l">Wert (Einkauf)</div><div class="v" id="sEk">0,00 €</div></div>
+    <div class="stat"><div class="l">Wert (Verkauf)</div><div class="v" id="sVk">0,00 €</div></div>
+  </section>
+  <div class="list" id="list"></div>
+  <div class="hint" id="hint" hidden>💾 Deine Daten liegen <b>nur auf diesem Handy</b>. Mach ab und zu eine Sicherung (⋯ → Sicherung speichern).</div>
+</main>
+
+<button class="fab" id="addBtn" aria-label="Artikel anlegen"><span>+</span>Artikel</button>
+<div class="toast" id="toast" hidden></div>
+
+<dialog id="menu">
+  <div class="grab"></div>
+  <button class="mi" id="csvBtn"><i>📄</i>Als CSV exportieren (Excel)</button>
+  <button class="mi" id="bakBtn"><i>💾</i>Sicherung speichern</button>
+  <button class="mi" id="restBtn"><i>📥</i>Sicherung laden</button>
+  <button class="mi" id="menuClose"><i>✕</i>Schließen</button>
+  <input type="file" id="fBackup" accept=".json,application/json" hidden>
+  <div class="note" id="menuNote"></div>
+</dialog>
+
+<dialog id="dlg">
+  <form class="dlg" id="form" method="dialog" novalidate>
+    <div class="dh">
+      <button type="button" class="x" id="cancel" aria-label="Schließen">✕</button>
+      <h2 id="dlgTitle">Neuer Artikel</h2>
+    </div>
+    <div class="body">
+      <div class="card">
+        <div class="field"><label for="fName">Artikelname *</label><input type="text" id="fName" placeholder="z. B. Oral-B Pro Vitality" autocomplete="off" autocapitalize="words" enterkeyhint="next"></div>
+        <div class="field"><label for="fSku">Artikelnummer (optional)</label><input type="text" id="fSku" autocomplete="off" autocapitalize="characters"></div>
+        <div class="grid3">
+          <div><label for="fQty">Stückzahl *</label><input type="text" id="fQty" inputmode="numeric" pattern="[0-9]*" value="0"></div>
+          <div><label for="fEk">Einkauf € *</label><input type="text" id="fEk" inputmode="decimal" value="0"></div>
+          <div><label for="fVk">Verkauf € *</label><input type="text" id="fVk" inputmode="decimal" value="0"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Produktbild</h3>
+        <div class="chosen">
+          <div id="chosenImg"></div>
+          <div class="t" id="chosenInfo">Noch kein Bild gewählt.</div>
+        </div>
+        <p class="status" id="searchStatus">Gib einen Artikelnamen ein – passende Produktbilder werden automatisch gesucht.</p>
+        <div class="sugg" id="sugg"></div>
+        <div class="row">
+          <button type="button" class="btn sm" id="camBtn">📷 Foto aufnehmen</button>
+          <button type="button" class="btn sm" id="fileBtn">🖼 Aus Galerie</button>
+          <button type="button" class="btn sm" id="reSearch">🔍 Neu suchen</button>
+          <button type="button" class="btn sm danger" id="noImgBtn">Kein Bild</button>
+        </div>
+        <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="fFile" accept="image/*" hidden>
+        <details>
+          <summary>Bild-Adresse (URL) einfügen</summary>
+          <div class="urlrow"><input type="url" id="fUrl" placeholder="https://…" inputmode="url" autocapitalize="off"><button type="button" class="btn" id="urlBtn">OK</button></div>
+        </details>
+      </div>
+
+      <button type="button" class="btn danger" id="delBtn" hidden>Artikel löschen</button>
+    </div>
+    <div class="foot">
+      <div class="err" id="err"></div>
+      <button type="submit" class="btn primary" id="saveBtn">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const eur = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+
+/* =====================================================================
+   Lokale Datenbank (IndexedDB) – alles bleibt auf dem Handy
+   ===================================================================== */
+let dbp = null;
+function db() {
+  return dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('lagerverwaltung', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('articles', { keyPath: 'id' }); r.result.createObjectStore('images'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error('Speicher nicht verfügbar'));
+  }));
+}
+async function store(name, mode, fn) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(name, mode); let out;
+    const rq = fn(t.objectStore(name)); if (rq) rq.onsuccess = () => { out = rq.result; };
+    t.oncomplete = () => res(out); t.onerror = t.onabort = () => rej(t.error || new Error('Speichern fehlgeschlagen'));
+  });
+}
+const dbAll   = ()        => store('articles', 'readonly',  s => s.getAll());
+const dbPut   = a         => store('articles', 'readwrite', s => s.put(a));
+const dbDel   = id        => store('articles', 'readwrite', s => s.delete(id));
+const imgGet  = id        => store('images',   'readonly',  s => s.get(id));
+const imgPut  = (id, b)   => store('images',   'readwrite', s => s.put(b, id));
+const imgDel  = id        => store('images',   'readwrite', s => s.delete(id));
+
+/* ---------- Zustand ---------- */
+let articles = [];
+const objUrls = {};                       // Artikel-ID -> Blob-URL
+const thumbSrc = a => (a && (objUrls[a.id] || a.imageUrl)) || '';
+function setObjUrl(id, blob) { if (objUrls[id]) URL.revokeObjectURL(objUrls[id]); objUrls[id] = URL.createObjectURL(blob); }
+function dropObjUrl(id) { if (objUrls[id]) { URL.revokeObjectURL(objUrls[id]); delete objUrls[id]; } }
+
+async function loadAll() {
+  articles = (await dbAll()).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  for (const a of articles) {
+    if (a.hasImage && !objUrls[a.id]) { try { const b = await imgGet(a.id); if (b) setObjUrl(a.id, b); } catch {} }
+  }
+}
+
+/* ---------- Validierung ---------- */
+const num = v => { const n = Number(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
+function parseArticle(b) {
+  const name = String(b.name || '').trim();
+  if (!name) throw new Error('Bitte einen Artikelnamen angeben.');
+  const quantity = num(b.quantity === '' ? 0 : b.quantity), ek = num(b.purchasePrice === '' ? 0 : b.purchasePrice), vk = num(b.salePrice === '' ? 0 : b.salePrice);
+  if (!Number.isInteger(quantity) || quantity < 0) throw new Error('Die Stückzahl muss eine ganze Zahl ≥ 0 sein.');
+  if (!(ek >= 0)) throw new Error('Der Einkaufspreis muss eine Zahl ≥ 0 sein.');
+  if (!(vk >= 0)) throw new Error('Der Verkaufspreis muss eine Zahl ≥ 0 sein.');
+  return { name, sku: String(b.sku || '').trim(), quantity, purchasePrice: Math.round(ek * 100) / 100, salePrice: Math.round(vk * 100) / 100 };
+}
+
+/* ---------- Bilder ---------- */
+// Auf max. 900 px verkleinern (spart Speicher auf dem Handy)
+async function shrink(blob) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const s = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * s)), h = Math.max(1, Math.round(bmp.height * s));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(bmp, 0, 0, w, h);
+    const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return out || blob;
+  } catch { return blob; }
+}
+
+const FN = '/.netlify/functions/search';   // optionale Such-Funktion (nur wenn mit veröffentlicht)
+
+async function fetchImageBlob(url) {
+  const attempt = async u => {
+    const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error('http');
+    const b = await r.blob();
+    if (!/^image\//.test(b.type)) throw new Error('kein Bild');
+    return b;
+  };
+  try { return await attempt(url); } catch {}
+  try { return await attempt(FN + '?img=' + encodeURIComponent(url)); } catch {}
+  return null;
+}
+
+async function clearImage(art) {
+  try { await imgDel(art.id); } catch {}
+  dropObjUrl(art.id); art.hasImage = false; art.imageUrl = '';
+}
+
+// body.image: {type:'url',url} | {type:'data',data} | {type:'existing'} | null (= Bild entfernen)
+async function saveArticle(b, editingArt) {
+  const f = parseArticle(b);
+  const art = editingArt ? { ...editingArt, ...f } : { id: uid(), ...f, hasImage: false, imageUrl: '', createdAt: new Date().toISOString() };
+  let warning = '';
+  const img = b.image;
+  if (img && img.type === 'existing') { /* unverändert */ }
+  else if (!img) await clearImage(art);
+  else {
+    try {
+      let blob = null;
+      if (img.type === 'data') blob = await (await fetch(img.data)).blob();
+      else {
+        blob = await fetchImageBlob(img.url);
+        if (!blob) { await clearImage(art); art.imageUrl = img.url; warning = 'Das Bild konnte nicht auf dem Handy gespeichert werden und wird nur online angezeigt.'; }
+      }
+      if (blob) { blob = await shrink(blob); await imgPut(art.id, blob); setObjUrl(art.id, blob); art.hasImage = true; art.imageUrl = ''; }
+    } catch (e) { warning = 'Das Bild konnte nicht übernommen werden: ' + e.message; }
+  }
+  await dbPut(art);
+  const i = articles.findIndex(a => a.id === art.id);
+  if (i >= 0) articles[i] = art; else articles.unshift(art);
+  return { article: art, warning };
+}
+
+async function adjust(id, delta) {
+  const a = articles.find(x => x.id === id); if (!a) return;
+  a.quantity = Math.max(0, a.quantity + delta);
+  await dbPut(a); render();
+}
+async function removeArticle(id) {
+  await dbDel(id); try { await imgDel(id); } catch {}
+  dropObjUrl(id); articles = articles.filter(a => a.id !== id);
+}
+
+/* =====================================================================
+   Bildsuche
+   ===================================================================== */
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+const getJson = async (url, ms = 9000) => { const r = await fetch(url, { signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); };
+
+async function factsDb(domain, label, q) {
+  const j = await getJson(`https://world.${domain}.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=6&fields=product_name,brands,image_front_url,image_front_small_url`);
+  return (j.products || []).filter(p => p.image_front_url).map(p => ({ url: p.image_front_url, thumb: p.image_front_small_url || p.image_front_url, title: [p.brands, p.product_name].filter(Boolean).join(' – '), source: label }));
+}
+async function commons(q) {
+  const j = await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' + encodeURIComponent('filetype:bitmap ' + q) + '&prop=imageinfo&iiprop=url|mime&iiurlwidth=300');
+  return Object.values((j.query && j.query.pages) || {}).map(p => p.imageinfo && p.imageinfo[0]).filter(i => i && /^image\/(jpeg|png|webp)$/.test(i.mime))
+    .map(i => ({ url: i.url, thumb: i.thumburl || i.url, title: '', source: 'Wikimedia Commons' }));
+}
+function interleave(lists, max = 12) {
+  const out = [], seen = new Set();
+  for (let i = 0; out.length < max && lists.some(l => i < l.length); i++)
+    for (const l of lists) { const x = l[i]; if (x && x.url && /^https?:\/\//i.test(x.url) && !seen.has(x.url) && out.length < max) { seen.add(x.url); out.push(x); } }
+  return out;
+}
+
+async function imageSearch(q) {
+  // 1) Eigene Such-Funktion (volle Web-Bildsuche), falls die App mit veröffentlicht wurde
+  try {
+    const r = await fetch(FN + '?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(14000) });
+    if ((r.headers.get('content-type') || '').includes('json')) {
+      const j = await r.json();
+      if (r.ok && j.results && j.results.length) return j;
+    }
+  } catch {}
+  // 2) Direkt vom Handy: Produktdatenbanken + Wikimedia (erlauben Zugriffe aus dem Browser)
+  const jobs = [factsDb('openbeautyfacts', 'Open Beauty Facts', q), factsDb('openproductsfacts', 'Open Products Facts', q), factsDb('openfoodfacts', 'Open Food Facts', q), commons(q)];
+  const settled = await Promise.allSettled(jobs);
+  return {
+    results: interleave(settled.map(s => (s.status === 'fulfilled' ? s.value : []))),
+    sourcesTried: settled.length, sourcesFailed: settled.filter(s => s.status === 'rejected').length,
+  };
+}
+
+/* =====================================================================
+   Oberfläche
+   ===================================================================== */
+let editing = null, sel = null, selAuto = false, timer = null, seq = 0, toastTimer = null;
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+}
+
+function render() {
+  const term = $('#q').value.trim().toLowerCase();
+  const list = articles.filter(a => !term || a.name.toLowerCase().includes(term) || (a.sku || '').toLowerCase().includes(term));
+  $('#sArt').textContent = articles.length;
+  $('#sQty').textContent = articles.reduce((s, a) => s + a.quantity, 0).toLocaleString('de-DE');
+  $('#sEk').textContent = eur.format(articles.reduce((s, a) => s + a.quantity * a.purchasePrice, 0));
+  $('#sVk').textContent = eur.format(articles.reduce((s, a) => s + a.quantity * a.salePrice, 0));
+  $('#hint').hidden = !articles.length;
+  if (!list.length) {
+    $('#list').innerHTML = `<div class="empty">${articles.length ? 'Keine Treffer.' : 'Noch keine Artikel.<br>Tippe unten auf „+ Artikel“.'}</div>`;
+    return;
+  }
+  $('#list').innerHTML = list.map(a => {
+    const margin = a.salePrice - a.purchasePrice;
+    const pct = a.purchasePrice > 0 ? ' · ' + Math.round(margin / a.purchasePrice * 100) + ' %' : '';
+    const src = thumbSrc(a);
+    return `<article class="item" data-id="${a.id}">
+      <div class="top" data-edit="${a.id}">
+        ${src ? `<img class="thumb" src="${esc(src)}" referrerpolicy="no-referrer" alt="">` : '<div class="noimg">kein Bild</div>'}
+        <div class="info">
+          <div class="name">${esc(a.name)}</div>
+          ${a.sku ? `<div class="sku">Art.-Nr. ${esc(a.sku)}</div>` : ''}
+          <div class="prices">EK <b>${eur.format(a.purchasePrice)}</b> · VK <b>${eur.format(a.salePrice)}</b></div>
+        </div>
+        <div class="chev">›</div>
+      </div>
+      <div class="bar">
+        <div class="stepper ${a.quantity === 0 ? 'zero' : ''}">
+          <button data-adj="-1" data-id="${a.id}" aria-label="Eins weniger">−</button>
+          <button class="qty" data-set="${a.id}" aria-label="Stückzahl eingeben">${a.quantity}</button>
+          <button data-adj="1" data-id="${a.id}" aria-label="Eins mehr">+</button>
+        </div>
+        <div class="side"><div class="m">+${eur.format(margin)}${pct}</div><div>Wert ${eur.format(a.quantity * a.purchasePrice)}</div></div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-adj],[data-set],[data-edit]'); if (!b) return;
+  try {
+    if (b.dataset.adj) await adjust(b.dataset.id, Number(b.dataset.adj));
+    else if (b.dataset.set) {
+      const a = articles.find(x => x.id === b.dataset.set);
+      const v = prompt(`Neue Stückzahl für „${a.name}“:`, a.quantity);
+      if (v === null) return;
+      const n = Number(String(v).trim());
+      if (!Number.isInteger(n) || n < 0) { toast('Bitte eine ganze Zahl ≥ 0 eingeben.'); return; }
+      await adjust(a.id, n - a.quantity);
+    } else if (b.dataset.edit) openDialog(articles.find(a => a.id === b.dataset.edit));
+  } catch (err) { toast(err.message); }
+});
+$('#q').addEventListener('input', render);
+// Online-Bild nicht ladbar (z. B. offline)? Dann Platzhalter statt kaputtem Symbol
+$('#list').addEventListener('error', e => {
+  if (e.target.tagName !== 'IMG') return;
+  const d = document.createElement('div'); d.className = 'noimg'; d.textContent = 'kein Bild'; e.target.replaceWith(d);
+}, true);
+
+/* ---------- Formular ---------- */
+const dlg = $('#dlg');
+
+function openDialog(a) {
+  editing = a || null;
+  $('#dlgTitle').textContent = a ? 'Artikel bearbeiten' : 'Neuer Artikel';
+  $('#fName').value = a ? a.name : '';
+  $('#fSku').value = a ? a.sku : '';
+  $('#fQty').value = a ? a.quantity : 0;
+  $('#fEk').value = a ? String(a.purchasePrice).replace('.', ',') : '0';
+  $('#fVk').value = a ? String(a.salePrice).replace('.', ',') : '0';
+  $('#fUrl').value = ''; $('#err').textContent = ''; $('#sugg').innerHTML = '';
+  $('#delBtn').hidden = !a;
+  sel = a && thumbSrc(a) ? { type: 'existing', preview: thumbSrc(a) } : null;
+  selAuto = false;
+  $('#searchStatus').textContent = a ? 'Bild behalten oder über „Neu suchen“ ein anderes wählen.' : 'Gib einen Artikelnamen ein – passende Produktbilder werden automatisch gesucht.';
+  showChosen();
+  dlg.showModal();
+  dlg.querySelector('.body').scrollTop = 0;
+  if (!a) $('#fName').focus();
+}
+
+function showChosen() {
+  if (!sel) { $('#chosenImg').innerHTML = '<div class="noimg">kein Bild</div>'; $('#chosenInfo').textContent = 'Noch kein Bild gewählt.'; return; }
+  $('#chosenImg').innerHTML = `<img class="thumb" src="${esc(sel.preview)}" referrerpolicy="no-referrer" alt="">`;
+  $('#chosenInfo').textContent = sel.type === 'existing' ? 'Aktuelles Bild des Artikels.' : selAuto ? 'Automatisch vorgeschlagen – tippe unten auf ein anderes, falls es nicht passt.' : 'Dieses Bild wird gespeichert.';
+}
+function markSelected() {
+  document.querySelectorAll('.sg').forEach(el => el.classList.toggle('sel', !!sel && sel.type === 'url' && el.dataset.url === sel.url));
+}
+
+async function runSearch() {
+  const name = $('#fName').value.trim();
+  if (name.length < 2) return;
+  if (!navigator.onLine) { $('#searchStatus').textContent = 'Du bist offline – die Bildsuche braucht Internet. Mach stattdessen ein Foto.'; return; }
+  const my = ++seq;
+  $('#searchStatus').textContent = 'Suche Produktbilder für „' + name + '“ …';
+  $('#sugg').innerHTML = '';
+  try {
+    const { results, sourcesFailed, sourcesTried } = await imageSearch(name);
+    if (my !== seq) return;
+    if (!results.length) {
+      $('#searchStatus').textContent = sourcesFailed === sourcesTried
+        ? 'Keine Verbindung zu den Bildquellen. Internet prüfen – oder mach ein Foto.'
+        : 'Keine Bilder gefunden. Probier einen genaueren Namen (mit Marke) oder mach ein Foto.';
+      return;
+    }
+    $('#searchStatus').textContent = results.length === 1 ? '1 Vorschlag – passt das Bild?' : results.length + ' Vorschläge – tippe das passende Bild an:';
+    $('#sugg').innerHTML = results.map(r => `<div class="sg" data-url="${esc(r.url)}" data-thumb="${esc(r.thumb)}" title="${esc(r.title || '')}">
+      <img src="${esc(r.thumb)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="this.closest('.sg').remove()">
+      <small>${esc(r.source)}</small></div>`).join('');
+    if (!sel || selAuto) {
+      const first = $('#sugg .sg');
+      if (first) { sel = { type: 'url', url: first.dataset.url, preview: first.dataset.thumb }; selAuto = true; showChosen(); markSelected(); }
+    }
+  } catch (e) { if (my === seq) $('#searchStatus').textContent = 'Suche fehlgeschlagen: ' + e.message; }
+}
+
+$('#fName').addEventListener('input', () => { clearTimeout(timer); if (editing) return; timer = setTimeout(runSearch, 800); });
+$('#reSearch').addEventListener('click', runSearch);
+$('#sugg').addEventListener('click', e => {
+  const el = e.target.closest('.sg'); if (!el) return;
+  sel = { type: 'url', url: el.dataset.url, preview: el.dataset.thumb }; selAuto = false; showChosen(); markSelected();
+});
+$('#urlBtn').addEventListener('click', () => {
+  const u = $('#fUrl').value.trim();
+  if (!/^https?:\/\//i.test(u)) { $('#err').textContent = 'Bitte eine gültige Bild-Adresse (http…) einfügen.'; return; }
+  $('#err').textContent = ''; sel = { type: 'url', url: u, preview: u }; selAuto = false; showChosen(); markSelected();
+});
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 900 / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Dieses Bild konnte nicht gelesen werden.')); };
+    img.src = url;
+  });
+}
+async function onPicked(e) {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const d = await fileToDataUrl(f); sel = { type: 'data', data: d, preview: d }; selAuto = false; $('#err').textContent = ''; showChosen(); markSelected(); }
+  catch (err) { $('#err').textContent = err.message; }
+}
+$('#camBtn').addEventListener('click', () => $('#fCam').click());
+$('#fileBtn').addEventListener('click', () => $('#fFile').click());
+$('#fCam').addEventListener('change', onPicked);
+$('#fFile').addEventListener('change', onPicked);
+$('#noImgBtn').addEventListener('click', () => { sel = null; selAuto = false; showChosen(); markSelected(); });
+$('#cancel').addEventListener('click', () => dlg.close());
+$('#addBtn').addEventListener('click', () => openDialog(null));
+
+$('#delBtn').addEventListener('click', async () => {
+  if (!editing || !confirm(`„${editing.name}“ wirklich löschen?`)) return;
+  try { await removeArticle(editing.id); dlg.close(); render(); toast('Artikel gelöscht.'); }
+  catch (err) { $('#err').textContent = err.message; }
+});
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = {
+    name: $('#fName').value, sku: $('#fSku').value, quantity: $('#fQty').value, purchasePrice: $('#fEk').value, salePrice: $('#fVk').value,
+    image: sel ? (sel.type === 'url' ? { type: 'url', url: sel.url } : sel.type === 'data' ? { type: 'data', data: sel.data } : { type: 'existing' }) : null,
+  };
+  $('#saveBtn').disabled = true; $('#saveBtn').textContent = 'Speichere …'; $('#err').textContent = '';
+  try {
+    const r = await saveArticle(body, editing);
+    dlg.close(); render();
+    toast(r.warning ? 'Gespeichert – aber: ' + r.warning : 'Gespeichert ✓');
+  } catch (err) { $('#err').textContent = err.message; dlg.querySelector('.body').scrollTop = 0; }
+  finally { $('#saveBtn').disabled = false; $('#saveBtn').textContent = 'Speichern'; }
+});
+
+/* ---------- Menü: CSV, Sicherung ---------- */
+const menu = $('#menu');
+$('#menuBtn').addEventListener('click', () => {
+  $('#menuNote').textContent = articles.length + ' Artikel auf diesem Handy gespeichert.';
+  menu.showModal();
+});
+$('#menuClose').addEventListener('click', () => menu.close());
+menu.addEventListener('click', e => { if (e.target === menu) menu.close(); });
+
+async function saveFile(blob, name) {
+  try {
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+$('#csvBtn').addEventListener('click', async () => {
+  menu.close();
+  const rows = [['Artikel', 'Art.-Nr.', 'Stückzahl', 'Einkaufspreis', 'Verkaufspreis', 'Lagerwert EK']];
+  const c2 = n => n.toFixed(2).replace('.', ',');
+  articles.forEach(a => rows.push([a.name, a.sku, a.quantity, c2(a.purchasePrice), c2(a.salePrice), c2(a.quantity * a.purchasePrice)]));
+  const csv = '﻿' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  await saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'lagerbestand.csv');
+});
+
+const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+
+$('#bakBtn').addEventListener('click', async () => {
+  menu.close();
+  try {
+    const out = [];
+    for (const a of articles) {
+      const rec = { ...a, imageData: null };
+      if (a.hasImage) { const b = await imgGet(a.id); if (b) rec.imageData = await blobToDataUrl(b); }
+      out.push(rec);
+    }
+    const json = JSON.stringify({ app: 'lagerverwaltung', version: 1, exportedAt: new Date().toISOString(), articles: out });
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    await saveFile(new Blob([json], { type: 'application/json' }), `lager-sicherung-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`);
+    toast('Sicherung erstellt ✓');
+  } catch (e) { toast('Sicherung fehlgeschlagen: ' + e.message); }
+});
+
+$('#restBtn').addEventListener('click', () => { menu.close(); $('#fBackup').click(); });
+$('#fBackup').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j || j.app !== 'lagerverwaltung' || !Array.isArray(j.articles)) throw new Error('Das ist keine Lager-Sicherung.');
+    if (!confirm(`${j.articles.length} Artikel aus der Sicherung laden?\nArtikel mit gleicher Kennung werden überschrieben, alle anderen bleiben erhalten.`)) return;
+    for (const r of j.articles) {
+      const { imageData, ...a } = r;
+      if (!a.id || !a.name) continue;
+      if (imageData) { const b = await (await fetch(imageData)).blob(); await imgPut(a.id, b); a.hasImage = true; } else a.hasImage = !!a.hasImage && false;
+      await dbPut(a);
+    }
+    await loadAll(); render(); toast('Sicherung geladen ✓');
+  } catch (err) { toast('Laden fehlgeschlagen: ' + err.message); }
+});
+
+/* ---------- Start ---------- */
+(async () => {
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();   // Browser soll Daten nicht von selbst löschen
+    await loadAll(); render();
+  } catch (e) {
+    $('#list').innerHTML = `<div class="empty">Der Speicher des Browsers ist nicht verfügbar.<br>(Privater Modus? Bitte im normalen Fenster öffnen.)</div>`;
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
